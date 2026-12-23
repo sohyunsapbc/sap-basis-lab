@@ -6,7 +6,7 @@
 
 ### 환경
 
-- 작업 기간: 2025.12 ~ 2026.01
+- 작업: 2025년 연말정산 대비 HR Support Package 적용
 - SAP ERP 6.0 EHP7, SAP_BASIS 7.40, SAP HANA
 - SAP Kernel 7.53 PL 1000
 
@@ -37,7 +37,7 @@
 
 ### Environment
 
-- Period: Dec 2025 – Jan 2026
+- Task: 2025 HR Support Package update
 - SAP ERP 6.0 EHP7, SAP_BASIS 7.40, SAP HANA
 - SAP Kernel 7.53 PL 1000
 
