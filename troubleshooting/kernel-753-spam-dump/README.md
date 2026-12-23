@@ -31,7 +31,7 @@
 
 - 커널 7.53 PL 1000 → PL 1500 패치 (PL 1210부터 수정됨)
 - 패치 후 HR Support Package 정상 적용
-- 개발(12/29) → 품질(12/30) → 운영(12/31) 순으로 진행
+- 개발 → 품질 → 운영 순으로 진행
 
 ## English
 
@@ -62,7 +62,7 @@
 
 - Patched kernel 7.53 from PL 1000 to PL 1500 (fixed as of PL 1210)
 - HR Support Packages imported successfully after the patch
-- Rolled out in order: DEV (Dec 29) → QAS (Dec 30) → PRD (Dec 31)
+- Rolled out in order: DEV → QAS → PRD
 
 ## SAP Notes
 
