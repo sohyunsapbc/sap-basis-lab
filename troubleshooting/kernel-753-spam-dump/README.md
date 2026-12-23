@@ -6,7 +6,7 @@
 
 ### 환경
 
-- 작업 기간: 2025.12.29 ~ 2025.12.31
+- 작업 기간: 2025.12 ~ 2026.01
 - SAP ERP 6.0 EHP7, SAP_BASIS 7.40, SAP HANA
 - SAP Kernel 7.53 PL 1000
 
@@ -37,7 +37,7 @@
 
 ### Environment
 
-- Date: Dec 29–31, 2025
+- Period: Dec 2025 – Jan 2026
 - SAP ERP 6.0 EHP7, SAP_BASIS 7.40, SAP HANA
 - SAP Kernel 7.53 PL 1000
 
