@@ -33,7 +33,15 @@ NetBackup Master 서버와 DB 서버 사이에 양방향으로 열려 있어야 
 
 ### 설정
 
-`global.ini`에 설정합니다. DBACOCKPIT의 Configuration > INI Files에서 확인하고 변경할 수 있습니다.
+`global.ini`에 설정합니다. 변경 방법은 세 가지입니다.
+
+| 방법 | 위치 |
+|---|---|
+| HANA Studio | Administration > Configuration 탭 > `global.ini` |
+| DBACOCKPIT | Configuration > INI Files |
+| 명령어 | DB 서버에서 `hdbsql`로 접속 (아래 5번) |
+
+이 환경에서는 보안 정책으로 HANA Studio 접속 포트가 열려 있지 않아 시스템 DB를 명령어로 변경했습니다.
 
 #### 1. 파라미터 파일
 
@@ -81,7 +89,25 @@ log_backup_timeout_s = 900
 
 `basepath_catalogbackup`에 사용하지 않는 경로가 남아 있지 않은지 확인합니다.
 
-#### 4. 명령어로 변경
+#### 4. 로그 모드 (`log_mode`)
+
+로그 백업은 `log_mode`가 `normal`일 때만 실행됩니다.
+
+| 값 | 로그 백업 | 복구 가능 시점 | 용도 |
+|---|---|---|---|
+| `normal` | 실행 | 원하는 시점까지 복구 가능 | 운영 시스템 |
+| `overwrite` | 실행하지 않음 | 데이터 백업 시점까지만 복구 가능 | 로그 백업이 필요 없는 개발·테스트 시스템 |
+
+`overwrite`에서 `normal`로 바꾼 뒤에는 데이터베이스를 재시작하고 전체 데이터 백업을 받습니다.
+
+```sql
+SELECT * FROM M_INIFILE_CONTENTS WHERE KEY = 'log_mode';
+
+ALTER SYSTEM ALTER CONFIGURATION ('global.ini', 'SYSTEM')
+  SET ('persistence', 'log_mode') = 'normal' WITH RECONFIGURE;
+```
+
+#### 5. 명령어로 변경
 
 DB 서버에서 `hdbsql`로 접속해 명령어로도 변경할 수 있습니다. `<nn>`은 HANA 인스턴스 번호입니다. `-p` 옵션을 빼면 비밀번호를 따로 입력받으므로 명령 기록에 남지 않습니다.
 
@@ -153,8 +179,15 @@ Setup for backing up SAP HANA data, logs and the backup catalog to Veritas NetBa
 
 ### Setup
 
-- Set in `global.ini`
-- Can be checked and changed in DBACOCKPIT under Configuration > INI Files
+- Set in `global.ini`, in one of three ways
+
+| Method | Where |
+|---|---|
+| HANA Studio | Administration > Configuration tab > `global.ini` |
+| DBACOCKPIT | Configuration > INI Files |
+| Commands | `hdbsql` on the DB server (see 5 below) |
+
+- In this environment, the HANA Studio ports were not open due to security policy, so the system DB was changed with commands
 
 #### 1. Parameter files
 
@@ -203,7 +236,25 @@ log_backup_timeout_s = 900
 
 - Make sure `basepath_catalogbackup` does not point to a path that is no longer in use
 
-#### 4. Changing parameters with commands
+#### 4. Log mode (`log_mode`)
+
+- Log backups only run when `log_mode` is `normal`
+
+| Value | Log backup | Recovery | Used for |
+|---|---|---|---|
+| `normal` | Yes | To any point in time | Production systems |
+| `overwrite` | No | Only to the time of a data backup | Development and test systems that do not need log backups |
+
+- After changing from `overwrite` to `normal`, restart the database and take a full data backup
+
+```sql
+SELECT * FROM M_INIFILE_CONTENTS WHERE KEY = 'log_mode';
+
+ALTER SYSTEM ALTER CONFIGURATION ('global.ini', 'SYSTEM')
+  SET ('persistence', 'log_mode') = 'normal' WITH RECONFIGURE;
+```
+
+#### 5. Changing parameters with commands
 
 - Parameters can also be changed with commands in `hdbsql` on the DB server. `<nn>` is the HANA instance number
 - Without the `-p` option, the password is prompted for and does not stay in the command history

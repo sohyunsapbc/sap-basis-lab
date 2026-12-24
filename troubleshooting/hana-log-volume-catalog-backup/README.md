@@ -13,7 +13,7 @@
 
 ### 증상
 
-- `/hana/log` 사용량이 계속 증가
+- `/hana/log` 사용량이 계속 증가 (운영 1000 GB 중 957 GB, 96%)
 - 로그 세그먼트 대부분이 `Truncated` 상태 (운영 indexserver 920개)
 - 백업 실행 시 카탈로그 백업 단계에서 오류
 
@@ -30,10 +30,21 @@ usage= CATALOG_BACKUP, fs= nfs, rc=2: No such file or directory
 - HANA 2.0부터 카탈로그 백업 경로는 로그 백업 경로와 별도로 설정 (SAP Note 2504911)
 - 로그 백업은 카탈로그까지 저장되어야 성공으로 처리됨. 카탈로그 백업이 실패하면 세그먼트가 `Truncated`로 남아 재사용되지 않음 (SAP Note 2083715)
 
-| 상태 | 의미 |
-|---|---|
-| Truncated | 재시작에는 필요 없지만 아직 백업되지 않음 |
-| Free | 백업 완료, 재사용 가능 |
+#### 로그 세그먼트 상태 (SAP Note 2083715)
+
+| 상태 | 의미 | 백업 | 재시작에 필요 | 재사용 |
+|---|---|---|---|---|
+| Formatting | 포맷 중, 아직 사용 전 | - | - | - |
+| Preallocated | 미리 할당됨, 사용된 적 없음 | - | - | - |
+| Writing | 현재 로그를 쓰는 중 | - | - | - |
+| Closed | 쓰기 완료, 아직 백업되지 않음 | X | O | X |
+| **Truncated** | 재시작에는 필요 없지만 아직 백업되지 않음 | X | X | X |
+| BackedUp | 백업 완료, 세이브포인트가 아직 기록되지 않아 보관 | O | O | X |
+| RetainedFree | 백업 완료, 시스템 복제 재동기화를 위해 보관 | O | X | X |
+| **Free** | 백업 완료, 재사용 가능 | O | X | O |
+
+- `Truncated`가 많으면 로그 백업 문제, `BackedUp`이 많으면 세이브포인트 문제를 의심
+- `Free`가 많으면 이미 해결된 상태이며, `ALTER SYSTEM RECLAIM LOG`로 공간 회수 가능
 
 ### 조치
 
@@ -48,7 +59,7 @@ SELECT b.host, b.service_name, a.state, COUNT(*)
 
 2. 카탈로그 백업 경로 확인 후 예전 경로 제거. 테넌트 DB와 시스템 DB 모두 확인
 
-시스템 DB는 DB 서버에서 `hdbsql`로 접속해 명령어로 변경
+HANA Studio에서도 변경할 수 있지만, 당시 보안 정책으로 접속 포트가 열려 있지 않아 시스템 DB는 DB 서버에서 `hdbsql`로 접속해 명령어로 변경
 
 ```bash
 hdbsql -n localhost:3<nn>13 -u SYSTEM
@@ -83,8 +94,8 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 | 시스템 | `/hana/log` 조치 전 | 조치 후 |
 |---|---|---|
-| 운영 | 509 GB | 30 GB |
-| 개발 | 87 GB | 2.4 GB |
+| 운영 | 957 GB (96%) | 30 GB (3%) |
+| 개발 | 87 GB (68%) | 2.4 GB (2%) |
 
 - NetBackup에서 시스템 DB와 테넌트 DB의 카탈로그 백업 성공 확인
 
@@ -105,7 +116,7 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 ### Symptom
 
-- `/hana/log` usage kept growing
+- `/hana/log` usage kept growing (production: 957 GB of 1000 GB, 96%)
 - Most log segments were in state `Truncated` (920 for the production indexserver)
 - Backups failed at the catalog backup step
 
@@ -122,10 +133,21 @@ usage= CATALOG_BACKUP, fs= nfs, rc=2: No such file or directory
 - Since HANA 2.0, the catalog backup path is configured separately from the log backup path (SAP Note 2504911)
 - A log backup only counts as successful once the catalog is saved too. When the catalog backup fails, segments stay `Truncated` and cannot be reused (SAP Note 2083715)
 
-| State | Meaning |
-|---|---|
-| Truncated | Not needed for restart, but not backed up yet |
-| Free | Backed up, can be reused |
+#### Log segment states (SAP Note 2083715)
+
+| State | Meaning | Backed up | Needed for restart | Reusable |
+|---|---|---|---|---|
+| Formatting | Being formatted, not used yet | - | - | - |
+| Preallocated | Allocated in advance, never used | - | - | - |
+| Writing | Currently being written | - | - | - |
+| Closed | Closed, not backed up yet | No | Yes | No |
+| **Truncated** | Not needed for restart, but not backed up yet | No | No | No |
+| BackedUp | Backed up, kept because the savepoint has not been written yet | Yes | Yes | No |
+| RetainedFree | Backed up, kept to resync system replication sites | Yes | No | No |
+| **Free** | Backed up, can be reused | Yes | No | Yes |
+
+- Many `Truncated` segments point to a log backup problem, many `BackedUp` segments to a savepoint problem
+- Many `Free` segments mean the problem is already over, and `ALTER SYSTEM RECLAIM LOG` can release the space
 
 ### Solution
 
@@ -140,7 +162,7 @@ SELECT b.host, b.service_name, a.state, COUNT(*)
 
 2. Checked the catalog backup path and removed the old one, in both the tenant DB and the system DB
 
-The system DB was changed with commands in `hdbsql` on the DB server
+This can also be done in HANA Studio, but its ports were not open due to security policy, so the system DB was changed with commands in `hdbsql` on the DB server
 
 ```bash
 hdbsql -n localhost:3<nn>13 -u SYSTEM
@@ -175,8 +197,8 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 | System | `/hana/log` before | After |
 |---|---|---|
-| Production | 509 GB | 30 GB |
-| Development | 87 GB | 2.4 GB |
+| Production | 957 GB (96%) | 30 GB (3%) |
+| Development | 87 GB (68%) | 2.4 GB (2%) |
 
 - Confirmed in NetBackup that catalog backups succeeded for both the system DB and the tenant DB
 
