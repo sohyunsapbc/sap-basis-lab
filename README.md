@@ -20,6 +20,7 @@ SAP Basis 운영과 프로젝트에서 직접 만들어 쓰는 ABAP 프로그램
 | 작업 | 설명 |
 |---|---|
 | [MSSQL 백업 구성 및 자동 삭제](db/mssql/backup-cleanup/) | Maintenance Plan으로 매일 Full·Log 백업, SQL Agent Job으로 지난 백업 자동 삭제 |
+| [HANA NetBackup(Backint) 백업 설정](db/hana/netbackup-backint/) | 데이터·로그·카탈로그 백업을 Backint로 NetBackup에 저장하는 `global.ini` 설정, 필요한 포트, 확인 방법 |
 
 ### SAP Programs
 

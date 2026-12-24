@@ -2,6 +2,10 @@
 
 SAP HANA 환경의 백업, 모니터링, 성능 점검 스크립트입니다.
 
+| 작업 | 설명 |
+|---|---|
+| [HANA NetBackup(Backint) 백업 설정](netbackup-backint/) | 데이터·로그·카탈로그 백업을 Backint로 NetBackup에 저장하는 `global.ini` 설정, 필요한 포트, 확인 방법 |
+
 ## 관련 장애 사례
 
 | 사례 | 설명 |

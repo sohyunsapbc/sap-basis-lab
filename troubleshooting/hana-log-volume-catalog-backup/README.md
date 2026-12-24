@@ -7,6 +7,7 @@
 ### 환경
 
 - 2025년 모 고객사 사례
+- SAP_BASIS 7.40
 - SAP HANA 2.0 (시스템 DB + 테넌트 DB)
 - Veritas NetBackup (Backint)
 
@@ -24,8 +25,8 @@ usage= CATALOG_BACKUP, fs= nfs, rc=2: No such file or directory
 
 ### 원인
 
+- 백업 업체가 구성한 NetBackup 백업에 데이터와 로그만 포함되고 카탈로그는 빠져 있었음
 - `basepath_catalogbackup`이 더 이상 사용하지 않는 NAS 경로(`/backup`)로 남아 있었음
-- 데이터와 로그는 Backint로 설정했지만 카탈로그는 대상에서 빠져 있었음
 - HANA 2.0부터 카탈로그 백업 경로는 로그 백업 경로와 별도로 설정 (SAP Note 2504911)
 - 로그 백업은 카탈로그까지 저장되어야 성공으로 처리됨. 카탈로그 백업이 실패하면 세그먼트가 `Truncated`로 남아 재사용되지 않음 (SAP Note 2083715)
 
@@ -46,6 +47,12 @@ SELECT b.host, b.service_name, a.state, COUNT(*)
 ```
 
 2. 카탈로그 백업 경로 확인 후 예전 경로 제거. 테넌트 DB와 시스템 DB 모두 확인
+
+시스템 DB는 DB 서버에서 `hdbsql`로 접속해 명령어로 변경
+
+```bash
+hdbsql -n localhost:3<nn>13 -u SYSTEM
+```
 
 ```sql
 SELECT * FROM M_INIFILE_CONTENTS WHERE KEY = 'basepath_catalogbackup';
@@ -83,6 +90,7 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 ### 확인할 점
 
+- 백업 구성을 외부 업체가 하더라도 데이터, 로그, 카탈로그가 모두 포함됐는지 Basis에서 직접 확인해야 함
 - 처음에는 테넌트 DB의 경로만 수정해 시스템 DB에서 같은 문제가 다시 발생함. 두 DB를 모두 확인해야 함
 - 카탈로그 백업 파일명은 `log_backup_0_0_0_0.<백업 ID>`라서 로그 백업으로 착각하기 쉬움
 
@@ -91,6 +99,7 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 ### Environment
 
 - Customer case, 2025
+- SAP_BASIS 7.40
 - SAP HANA 2.0 (system DB + tenant DB)
 - Veritas NetBackup (Backint)
 
@@ -108,8 +117,8 @@ usage= CATALOG_BACKUP, fs= nfs, rc=2: No such file or directory
 
 ### Cause
 
+- The NetBackup setup by the backup vendor covered data and logs, but left out the catalog
 - `basepath_catalogbackup` still pointed to a NAS path (`/backup`) that was no longer in use
-- Data and log backups were set to Backint, but the catalog was left out
 - Since HANA 2.0, the catalog backup path is configured separately from the log backup path (SAP Note 2504911)
 - A log backup only counts as successful once the catalog is saved too. When the catalog backup fails, segments stay `Truncated` and cannot be reused (SAP Note 2083715)
 
@@ -130,6 +139,12 @@ SELECT b.host, b.service_name, a.state, COUNT(*)
 ```
 
 2. Checked the catalog backup path and removed the old one, in both the tenant DB and the system DB
+
+The system DB was changed with commands in `hdbsql` on the DB server
+
+```bash
+hdbsql -n localhost:3<nn>13 -u SYSTEM
+```
 
 ```sql
 SELECT * FROM M_INIFILE_CONTENTS WHERE KEY = 'basepath_catalogbackup';
@@ -167,6 +182,7 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 ### Notes
 
+- Even when a vendor sets up the backup, Basis should check that data, logs and the catalog are all included
 - At first only the tenant DB path was corrected, so the same problem came back in the system DB. Both need to be checked
 - Catalog backup files are named `log_backup_0_0_0_0.<backup ID>`, so they are easy to mistake for log backups
 
