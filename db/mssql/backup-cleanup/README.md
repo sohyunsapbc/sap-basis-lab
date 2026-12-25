@@ -8,7 +8,7 @@ MSSQL 서버에서 Maintenance Plan으로 매일 Full·Log 백업을 받고, SQL
 
 ### 환경
 
-- 모 고객사 실제 사례
+- 2024년 모 고객사 실제 사례
 - Microsoft SQL Server 2019 (Windows Server), SAP 시스템 DB
 
 ### 배경
@@ -64,7 +64,7 @@ Daily full and log backups with a Maintenance Plan, and automatic deletion of ol
 
 ### Environment
 
-- Real customer case
+- Real customer case, 2024
 - Microsoft SQL Server 2019 (Windows Server), SAP system database
 
 ### Background
