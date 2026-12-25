@@ -4,9 +4,9 @@
 
 ## 한국어
 
-여러 대화형 사용자의 초기 비밀번호를 한 번에 설정하는 ABAP 리포트입니다.
-**테스트 실행으로 대상을 먼저 확인한 뒤, 실행을 한 번 더 눌러야 실제로 변경**되는 2단계 구조입니다.
-비밀번호 오류로 잠긴 계정은 잠금도 함께 해제합니다.
+- 여러 대화형 사용자의 초기 비밀번호를 한 번에 설정하는 ABAP 리포트
+- **테스트 실행으로 대상을 먼저 확인한 뒤, 실행을 한 번 더 눌러야 실제로 변경**되는 2단계 구조
+- 비밀번호 오류로 잠긴 계정은 잠금도 함께 해제
 
 - 소스: [zbc_user_pwd_reset.abap](zbc_user_pwd_reset.abap) (단일 리포트, Include·화면 페인터·GUI status 없이 동작)
 - 대상 릴리스: SAP NetWeaver 7.40 이상 / S/4HANA (ABAP 7.4x 문법 사용)
@@ -51,23 +51,23 @@
 
 ### 보안 설계
 
-- 소스에 비밀번호 기본값이나 상수를 두지 않습니다. 입력값은 실행 후 화면·변수에서 지웁니다.
-- 비밀번호 테이블을 직접 갱신하지 않고 표준 BAPI만 사용합니다.
-- 결과 목록과 메시지에 비밀번호를 표시하지 않습니다.
-- 실제 변경 전에 SID/클라이언트와 인원수를 확인 팝업으로 보여 줍니다.
+- 소스에 비밀번호 기본값이나 상수를 두지 않음. 입력값은 실행 후 화면·변수에서 삭제
+- 비밀번호 테이블을 직접 갱신하지 않고 표준 BAPI만 사용
+- 결과 목록과 메시지에 비밀번호를 표시하지 않음
+- 실제 변경 전에 SID/클라이언트와 인원수를 확인 팝업으로 표시
 
 ### 구현 포인트
 
-- **BAPI 테이블 파라미터 타입**: `BAPI_USER_CHANGE`의 `RETURN`에 `WITH EMPTY KEY` 테이블을 넘기면 `PERFORM_CONFLICT_TAB_TYPE` 덤프가 납니다. 기본 키 standard table(`TYPE STANDARD TABLE OF bapiret2`)을 사용합니다.
-- **결과 화면**: `SELECTION-SCREEN BEGIN OF SCREEN 200`으로 코드에 정의한 화면에 docking container + `CL_SALV_TABLE`을 붙였습니다. 별도 Dynpro나 GUI status 없이 표준 실행(F8)/뒤로(F3)로 2단계 흐름을 만듭니다.
-- **입력 제한**: `SELECT_OPTIONS_RESTRICT`로 다중 선택을 단일값(EQ) 포함/제외로 제한합니다.
-- **선택 텍스트**: `INITIALIZATION`에서 `%_S_USER_%_APP_%-TEXT`에 라벨을 넣어 텍스트 요소 없이 표준 배치를 유지합니다.
+- **BAPI 테이블 파라미터 타입**: `BAPI_USER_CHANGE`의 `RETURN`에 `WITH EMPTY KEY` 테이블을 넘기면 `PERFORM_CONFLICT_TAB_TYPE` 덤프 발생. 기본 키 standard table(`TYPE STANDARD TABLE OF bapiret2`) 사용
+- **결과 화면**: `SELECTION-SCREEN BEGIN OF SCREEN 200`으로 코드에 정의한 화면에 docking container + `CL_SALV_TABLE` 연결. 별도 Dynpro나 GUI status 없이 표준 실행(F8)/뒤로(F3)로 2단계 흐름 구현
+- **입력 제한**: `SELECT_OPTIONS_RESTRICT`로 다중 선택을 단일값(EQ) 포함/제외로 제한
+- **선택 텍스트**: `INITIALIZATION`에서 `%_S_USER_%_APP_%-TEXT`에 라벨을 넣어 텍스트 요소 없이 표준 배치 유지
 
 ### 설치
 
-1. SE38에서 실행 프로그램 `ZBC_USER_PWD_RESET`을 만들고 소스를 붙여 넣습니다.
-2. 패키지·전송 요청을 지정하고 활성화합니다.
-3. 필요하면 T-code를 만들어 권한 롤로 실행자를 제한합니다.
+1. SE38에서 실행 프로그램 `ZBC_USER_PWD_RESET`을 만들고 소스 붙여 넣기
+2. 패키지·전송 요청 지정 후 활성화
+3. 필요하면 T-code를 만들어 권한 롤로 실행자 제한
 
 ### 테스트 체크리스트
 

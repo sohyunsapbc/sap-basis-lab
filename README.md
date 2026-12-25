@@ -1,7 +1,7 @@
 # sap-basis-lab
 SAP Basis project notes, tools and automation scripts for ECC &amp; S/4HANA
 
-SAP Basis 운영과 프로젝트에서 직접 만들어 쓰는 ABAP 프로그램, DB 스크립트, 작업 기록을 정리합니다.
+SAP Basis 운영과 프로젝트에서 직접 만들어 쓰는 ABAP 프로그램, DB 스크립트, 작업 기록 모음
 
 ## Repository Structure
 

@@ -4,7 +4,7 @@
 
 ## 한국어
 
-SAP HANA의 데이터, 로그, 카탈로그 백업을 Backint로 Veritas NetBackup에 저장하도록 구성한 설정입니다.
+SAP HANA의 데이터, 로그, 카탈로그 백업을 Backint로 Veritas NetBackup에 저장하도록 구성한 설정
 
 ### 환경
 
@@ -14,7 +14,7 @@ SAP HANA의 데이터, 로그, 카탈로그 백업을 Backint로 Veritas NetBack
 
 ### 백업 대상
 
-세 가지를 각각 설정해야 합니다. 시스템 DB와 테넌트 DB도 따로 확인합니다.
+세 가지를 각각 설정해야 하며, 시스템 DB와 테넌트 DB도 따로 확인 필요
 
 | 대상 | Backint 사용 여부 | 파라미터 파일 |
 |---|---|---|
@@ -24,7 +24,7 @@ SAP HANA의 데이터, 로그, 카탈로그 백업을 Backint로 Veritas NetBack
 
 ### 필요한 포트
 
-NetBackup Master 서버와 DB 서버 사이에 양방향으로 열려 있어야 합니다.
+NetBackup Master 서버와 DB 서버 사이에 양방향으로 열려 있어야 함
 
 | 포트 | 용도 |
 |---|---|
@@ -33,7 +33,7 @@ NetBackup Master 서버와 DB 서버 사이에 양방향으로 열려 있어야 
 
 ### 설정
 
-`global.ini`에 설정합니다. 변경 방법은 세 가지입니다.
+`global.ini`에 설정하며 변경 방법은 세 가지
 
 | 방법 | 위치 |
 |---|---|
@@ -41,11 +41,12 @@ NetBackup Master 서버와 DB 서버 사이에 양방향으로 열려 있어야 
 | DBACOCKPIT | Configuration > INI Files |
 | 명령어 | DB 서버에서 `hdbsql`로 접속 (아래 5번) |
 
-이 환경에서는 보안 정책으로 HANA Studio 접속 포트가 열려 있지 않아 시스템 DB를 명령어로 변경했습니다.
+이 환경에서는 보안 정책으로 HANA Studio 접속 포트가 열려 있지 않아 시스템 DB를 명령어로 변경
 
 #### 1. 파라미터 파일
 
-`.utl` 파일은 NetBackup 담당자가 작성합니다. Basis는 전달받은 파일 경로를 `global.ini`에 등록하며, 시스템 DB와 테넌트 DB에 서로 다른 파일을 지정합니다.
+- `.utl` 파일은 NetBackup 담당자가 작성
+- Basis는 전달받은 파일 경로를 `global.ini`에 등록, 시스템 DB와 테넌트 DB에 서로 다른 파일 지정
 
 | DB | 파일 |
 |---|---|
@@ -63,7 +64,7 @@ catalog_backup_using_backint = true
 catalog_backup_parameter_file = /usr/openv/netbackup/script/init<SID>.utl
 ```
 
-병렬 백업과 응답 대기 시간은 시스템 규모에 맞게 조정합니다. 아래는 개발 시스템 설정 예시입니다.
+병렬 백업과 응답 대기 시간은 시스템 규모에 맞게 조정 (아래는 개발 시스템 설정 예시)
 
 ```ini
 [backup]
@@ -87,18 +88,18 @@ enable_auto_log_backup = yes
 log_backup_timeout_s = 900
 ```
 
-`basepath_catalogbackup`에 사용하지 않는 경로가 남아 있지 않은지 확인합니다.
+`basepath_catalogbackup`에 사용하지 않는 경로가 남아 있지 않은지 확인
 
 #### 4. 로그 모드 (`log_mode`)
 
-로그 백업은 `log_mode`가 `normal`일 때만 실행됩니다.
+로그 백업은 `log_mode`가 `normal`일 때만 실행
 
 | 값 | 로그 백업 | 복구 가능 시점 | 용도 |
 |---|---|---|---|
 | `normal` | 실행 | 원하는 시점까지 복구 가능 | 운영 시스템 |
 | `overwrite` | 실행하지 않음 | 데이터 백업 시점까지만 복구 가능 | 로그 백업이 필요 없는 개발·테스트 시스템 |
 
-`overwrite`에서 `normal`로 바꾼 뒤에는 데이터베이스를 재시작하고 전체 데이터 백업을 받습니다.
+`overwrite`에서 `normal`로 바꾼 뒤에는 데이터베이스를 재시작하고 전체 데이터 백업 수행
 
 ```sql
 SELECT * FROM M_INIFILE_CONTENTS WHERE KEY = 'log_mode';
@@ -109,7 +110,8 @@ ALTER SYSTEM ALTER CONFIGURATION ('global.ini', 'SYSTEM')
 
 #### 5. 명령어로 변경
 
-DB 서버에서 `hdbsql`로 접속해 명령어로도 변경할 수 있습니다. `<nn>`은 HANA 인스턴스 번호입니다. `-p` 옵션을 빼면 비밀번호를 따로 입력받으므로 명령 기록에 남지 않습니다.
+- DB 서버에서 `hdbsql`로 접속해 명령어로도 변경 가능 (`<nn>`은 HANA 인스턴스 번호)
+- `-p` 옵션을 빼면 비밀번호를 따로 입력받으므로 명령 기록에 남지 않음
 
 ```bash
 hdbsql -n localhost:3<nn>13 -u SYSTEM
@@ -131,7 +133,7 @@ ALTER SYSTEM ALTER CONFIGURATION ('global.ini', 'DATABASE', '<TENANT>')
 
 ### 확인
 
-설정값을 조회합니다.
+설정값 조회
 
 ```sql
 SELECT * FROM M_INIFILE_CONTENTS
@@ -139,13 +141,13 @@ SELECT * FROM M_INIFILE_CONTENTS
    AND (SECTION = 'backup' OR KEY LIKE 'basepath_%backup');
 ```
 
-- NetBackup Job에서 시스템 DB와 테넌트 DB의 `log_backup_0_0_0_0`(카탈로그) 백업이 성공했는지 확인합니다.
-- `/hana/log` 사용량과 로그 세그먼트 상태를 확인합니다. `Truncated`가 계속 늘면 로그 백업이나 카탈로그 백업이 실패하고 있을 수 있습니다.
+- NetBackup Job에서 시스템 DB와 테넌트 DB의 `log_backup_0_0_0_0`(카탈로그) 백업 성공 여부 확인
+- `/hana/log` 사용량과 로그 세그먼트 상태 확인. `Truncated`가 계속 늘면 로그 백업이나 카탈로그 백업이 실패하고 있을 가능성 있음
 
 ### 주의점
 
-- 로그만 Backint로 설정하면 카탈로그는 계속 파일로 백업됩니다. 실제 사례: [HANA 카탈로그 백업 실패로 인한 로그 볼륨 증가](../../../troubleshooting/hana-log-volume-catalog-backup/)
-- 카탈로그에는 전체 백업 이력이 들어 있어, 정리하지 않으면 계속 커집니다. 오래된 백업 이력을 정기적으로 정리해야 합니다 (SAP Note 2505218).
+- 로그만 Backint로 설정하면 카탈로그는 계속 파일로 백업됨. 실제 사례: [HANA 카탈로그 백업 실패로 인한 로그 볼륨 증가](../../../troubleshooting/hana-log-volume-catalog-backup/)
+- 카탈로그에는 전체 백업 이력이 들어 있어 정리하지 않으면 계속 커지므로, 오래된 백업 이력의 정기 정리 필요 (SAP Note 2505218)
 
 ## English
 
