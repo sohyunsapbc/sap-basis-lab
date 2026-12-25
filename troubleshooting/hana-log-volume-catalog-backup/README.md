@@ -1,4 +1,4 @@
-# HANA 카탈로그 백업 실패로 인한 로그 볼륨 증가
+# HANA 로그 볼륨 96% 도달, 운영 장애 전 조치 (카탈로그 백업 실패)
 
 [한국어](#한국어) | [English](#english)
 
@@ -6,14 +6,15 @@
 
 ### 환경
 
-- 2025년 모 고객사 사례
+- 2025년 모 고객사 운영 서버 사례
 - SAP_BASIS 7.40
 - SAP HANA 2.0 (시스템 DB + 테넌트 DB)
 - Veritas NetBackup (Backint)
 
 ### 증상
 
-- `/hana/log` 사용량이 계속 증가 (운영 1000 GB 중 957 GB, 96%)
+- 운영 서버 `/hana/log` 사용량이 1000 GB 중 957 GB (96%)까지 증가
+- 로그 볼륨이 가득 차면 DB가 새 요청을 처리하지 못하거나 시작되지 않으므로 (SAP Note 2083715), 장애가 발생하기 전에 조치
 - 로그 세그먼트 대부분이 `Truncated` 상태 (운영 indexserver 920개)
 - 백업 실행 시 카탈로그 백업 단계에서 오류
 
@@ -22,6 +23,24 @@
 [2000004] Cannot open file ... root= "/backup/<SID>/HDB00/backup/log/SYSTEMDB/"
 usage= CATALOG_BACKUP, fs= nfs, rc=2: No such file or directory
 ```
+
+### 처음 시도한 방법
+
+운영 서버의 공간을 바로 확보하려고 `RECLAIM LOG`를 먼저 실행했지만 사용량이 줄지 않음
+
+```sql
+ALTER SYSTEM RECLAIM LOG;
+```
+
+- 안 된 이유: `RECLAIM LOG`는 `Free` 상태의 세그먼트만 파일 시스템에 반환함. 당시에는 대부분 아직 백업되지 않은 `Truncated` 상태라 회수할 수 있는 공간이 없었음 (SAP Note 2083715)
+- 개발 시스템과 비교하니 세그먼트 상태에 따라 결과가 다름
+
+| 시스템 | indexserver 세그먼트 상태 | `RECLAIM LOG` 결과 |
+|---|---|---|
+| 운영 | `Truncated` 920개 | 효과 없음 |
+| 개발 | `Free` 58개 | `/hana/log` 87 GB → 29 GB |
+
+- 공간을 비우는 것보다 로그가 왜 백업되지 않는지를 먼저 찾아야 한다고 판단해, 백업 오류와 카탈로그 백업 경로를 확인
 
 ### 원인
 
@@ -72,11 +91,7 @@ ALTER SYSTEM ALTER CONFIGURATION ('global.ini', 'SYSTEM')
   UNSET ('persistence', 'basepath_catalogbackup') WITH RECONFIGURE;
 ```
 
-3. 개발 시스템에서는 세그먼트가 `Free`로 바뀐 뒤 공간 회수
-
-```sql
-ALTER SYSTEM RECLAIM LOG;
-```
+3. 로그 백업이 성공하면서 `Truncated` 세그먼트가 `Free`로 바뀌는 것을 확인 (운영 indexserver: `Truncated` 920개 → 720개, `Free` 208개)
 
 4. 카탈로그도 Backint로 백업하도록 설정 (`global.ini`)
 
@@ -101,6 +116,8 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 ### 확인할 점
 
+- `RECLAIM LOG` 전에 세그먼트 상태를 먼저 확인. 공간이 회수돼도 `0 rows affected`로 표시되므로 결과는 `df -h`로 확인
+- 로그 세그먼트 파일은 OS에서 직접 삭제하면 DB가 손상되므로 삭제 금지 (SAP Note 2083715)
 - 백업 구성을 외부 업체가 하더라도 데이터, 로그, 카탈로그가 모두 포함됐는지 Basis에서 직접 확인해야 함
 - 처음에는 테넌트 DB의 경로만 수정해 시스템 DB에서 같은 문제가 다시 발생함. 두 DB를 모두 확인해야 함
 - 카탈로그 백업 파일명은 `log_backup_0_0_0_0.<백업 ID>`라서 로그 백업으로 착각하기 쉬움
@@ -109,14 +126,15 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 ### Environment
 
-- Customer case, 2025
+- Production system at a customer, 2025
 - SAP_BASIS 7.40
 - SAP HANA 2.0 (system DB + tenant DB)
 - Veritas NetBackup (Backint)
 
 ### Symptom
 
-- `/hana/log` usage kept growing (production: 957 GB of 1000 GB, 96%)
+- `/hana/log` on the production server grew to 957 GB of 1000 GB (96%)
+- When the log volume is full, the database stops accepting new requests or cannot be started (SAP Note 2083715), so this was fixed before it caused an outage
 - Most log segments were in state `Truncated` (920 for the production indexserver)
 - Backups failed at the catalog backup step
 
@@ -125,6 +143,24 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 [2000004] Cannot open file ... root= "/backup/<SID>/HDB00/backup/log/SYSTEMDB/"
 usage= CATALOG_BACKUP, fs= nfs, rc=2: No such file or directory
 ```
+
+### What was tried first
+
+Ran `RECLAIM LOG` on the production server first to free up space quickly, but the usage did not go down
+
+```sql
+ALTER SYSTEM RECLAIM LOG;
+```
+
+- Why it did not work: `RECLAIM LOG` only returns `Free` segments to the file system. Most segments were still `Truncated`, meaning not backed up yet, so there was no space to release (SAP Note 2083715)
+- Compared with the development system, the result depended on the segment state
+
+| System | indexserver segments | Result of `RECLAIM LOG` |
+|---|---|---|
+| Production | 920 `Truncated` | No effect |
+| Development | 58 `Free` | `/hana/log` 87 GB → 29 GB |
+
+- The real question was why the logs were not being backed up, so the next step was to check the backup error and the catalog backup path
 
 ### Cause
 
@@ -175,11 +211,7 @@ ALTER SYSTEM ALTER CONFIGURATION ('global.ini', 'SYSTEM')
   UNSET ('persistence', 'basepath_catalogbackup') WITH RECONFIGURE;
 ```
 
-3. On the development system, released the space once the segments had changed to `Free`
-
-```sql
-ALTER SYSTEM RECLAIM LOG;
-```
+3. Confirmed that `Truncated` segments were changing to `Free` as log backups succeeded (production indexserver: `Truncated` 920 → 720, `Free` 208)
 
 4. Set the catalog to be backed up through Backint as well (`global.ini`)
 
@@ -204,6 +236,8 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 ### Notes
 
+- Check the segment states before running `RECLAIM LOG`. It shows `0 rows affected` even when space is released, so check the result with `df -h`
+- Never delete log segment files at OS level, as this corrupts the database (SAP Note 2083715)
 - Even when a vendor sets up the backup, Basis should check that data, logs and the catalog are all included
 - At first only the tenant DB path was corrected, so the same problem came back in the system DB. Both need to be checked
 - Catalog backup files are named `log_backup_0_0_0_0.<backup ID>`, so they are easy to mistake for log backups
