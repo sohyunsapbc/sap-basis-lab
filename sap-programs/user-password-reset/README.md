@@ -5,8 +5,10 @@
 ## 한국어
 
 - 여러 대화형 사용자의 초기 비밀번호를 한 번에 설정하는 ABAP 리포트
-- **테스트 실행으로 대상을 먼저 확인한 뒤, 실행을 한 번 더 눌러야 실제로 변경**되는 2단계 구조
 - 비밀번호 오류로 잠긴 계정은 잠금도 함께 해제
+
+> [!IMPORTANT]
+> 테스트 실행으로 대상을 먼저 확인한 뒤, **실행을 한 번 더 눌러야** 실제로 변경되는 2단계 구조
 
 - 소스: [zbc_user_pwd_reset.abap](zbc_user_pwd_reset.abap) (단일 리포트, Include·화면 페인터·GUI status 없이 동작)
 - 대상 릴리스: SAP NetWeaver 7.40 이상 / S/4HANA (ABAP 7.4x 문법 사용)
@@ -43,7 +45,7 @@
 | 보호 계정 | 실행자 본인, `SAP*`, `DDIC`, `SAPCPIC`, `EARLYWATCH`, `TMSADM` 자동 제외 |
 | 권한 | 사용자 그룹별 `S_USER_GRP` 활동 05 사전 확인, 실제 변경 시 BAPI가 추가 검사 |
 | 비밀번호 | `BAPI_USER_CHANGE`로 **초기 비밀번호** 설정 → 다음 로그인 시 사용자가 변경 |
-| 잠금 | 비밀번호 오류 잠금(`USR02-UFLAG` 128)만 `BAPI_USER_UNLOCK`으로 해제. 관리자 잠금(32/64)은 유지 |
+| 잠금 | 비밀번호 오류 잠금(`USR02-UFLAG` 128)만 `BAPI_USER_UNLOCK`으로 해제. <mark>관리자 잠금(32/64)은 유지</mark> |
 | 효력기간 | 종료일 경과·시작일 이전이면 표시만 함(자동 연장하지 않음) |
 | 트랜잭션 | 사용자별 커밋. 오류 시 해당 사용자만 롤백, 커밋 결과가 불확실하면 이후 처리 중단 |
 | 재검사 | 실행 직전에 대상 상태를 다시 읽어 테스트 이후 바뀐 잠금·권한을 반영 |
@@ -84,10 +86,12 @@
 
 - Source: [zbc_user_pwd_reset.abap](zbc_user_pwd_reset.abap)
 - ABAP report that sets initial passwords for multiple dialog users at once
-- Two-step flow: **a test run shows the target users first, and passwords change only after a second execute**
 - Also unlocks accounts locked by failed password attempts
 - Single report, with no includes, Screen Painter screens or GUI status
 - Release: SAP NetWeaver 7.40 or higher / S/4HANA (uses ABAP 7.4x syntax)
+
+> [!IMPORTANT]
+> Two-step flow: a test run shows the target users first, and **passwords change only after a second execute**
 
 ### Screen Flow
 
@@ -106,7 +110,7 @@ Status: 🟢 target or success / 🟡 changed but needs checking (administrator 
 | Protected accounts | The executing user, `SAP*`, `DDIC`, `SAPCPIC`, `EARLYWATCH` and `TMSADM` are always excluded |
 | Authorization | Checks `S_USER_GRP` activity 05 per user group beforehand; the BAPI checks again on the actual change |
 | Password | Set as an **initial password** with `BAPI_USER_CHANGE`; the user changes it at next logon |
-| Locks | Only failed-logon locks (`USR02-UFLAG` 128) are removed with `BAPI_USER_UNLOCK`. Administrator locks (32/64) stay |
+| Locks | Only failed-logon locks (`USR02-UFLAG` 128) are removed with `BAPI_USER_UNLOCK`. <mark>Administrator locks (32/64) stay</mark> |
 | Validity period | Expired or not-yet-valid users are only flagged, never extended |
 | Transaction | Commit per user. An error rolls back only that user; processing stops if a commit result is uncertain |
 | Recheck | User status is read again right before execution to pick up lock or authorization changes since the test |

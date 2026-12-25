@@ -51,11 +51,18 @@ No definition for SQL task id 'ORA_SPACECHK_SELTABLESPACE'
 - 최소 조건은 전환 목표가 S/4HANA처럼 NetWeaver 7.5 이상일 때 적용 (SAP Note 2976852)
 - SUM 전환 가이드(2.0 SP22, 4.3.5)의 시작 전 조건: DB 서버와 애플리케이션 서버가 분리된 경우 애플리케이션 서버에 최신 DB Client 설치
 - 가이드에는 Oracle Client의 버전 번호가 없고, 번호는 노트에서 확인 가능
-- 12.1 DB와 11.2.0.4 Client는 평소 ECC 운영에서는 지원되는 조합 (SAP Note 1914631), 그래서 전환 전에는 드러나지 않음
+
+> [!NOTE]
+> 12.1 DB와 11.2.0.4 Client는 평소 ECC 운영에서는 **지원되는 조합** (SAP Note 1914631), 그래서 전환 전에는 드러나지 않음
 
 ### 해결
 
 Oracle Client를 12.2로 직접 교체 (SAP Note 998004)
+
+```diff
+- Oracle Client 11.2.0.4: SUM 최소 조건 미달
++ Oracle Client 12.2: 최소 조건 충족
+```
 
 교체한 위치
 
@@ -152,11 +159,18 @@ No definition for SQL task id 'ORA_SPACECHK_SELTABLESPACE'
 - The minimum applies when the target is NetWeaver 7.5 or higher, such as S/4HANA (SAP Note 2976852)
 - Prerequisite in the SUM conversion guide (2.0 SP22, section 4.3.5): if the database server and the application server are separate, install the latest database client on the application server
 - The guide gives no Oracle Client version number; the number is in the note
-- A 12.1 database with an 11.2.0.4 client is supported for normal ECC operation (SAP Note 1914631), so nothing showed up before the conversion
+
+> [!NOTE]
+> A 12.1 database with an 11.2.0.4 client is **supported for normal ECC operation** (SAP Note 1914631), so nothing showed up before the conversion
 
 ### Fix
 
 I replaced the Oracle Client with 12.2 (SAP Note 998004)
+
+```diff
+- Oracle Client 11.2.0.4: below the SUM minimum
++ Oracle Client 12.2: meets the SUM minimum
+```
 
 Directories that were updated
 

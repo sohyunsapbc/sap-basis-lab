@@ -32,7 +32,9 @@ Short Text
 
 ### 원인
 
-- 스탠다드 펑션그룹 `SUGZ`의 펑션모듈 `UPGRUNT_CHECK_ZDM_RUNNING`이 개발 시스템에서 삭제됨 (개발 패키지 정리 중 함께 삭제된 것으로 추정)
+> [!CAUTION]
+> 스탠다드 펑션그룹 `SUGZ`의 펑션모듈 `UPGRUNT_CHECK_ZDM_RUNNING`이 **개발 시스템에서 삭제됨** (개발 패키지 정리 중 함께 삭제된 것으로 추정)
+
 - 펑션그룹은 하나의 프로그램(`SAPLSUGZ`)으로 컴파일되므로, 구문 오류가 생기면 같은 그룹의 펑션모듈을 모두 사용할 수 없음
 - SE10은 검색 도움말(F4) 처리 중 `UPG_IS_TMP_SYSTEM` 호출 시점에 종료
 
@@ -58,7 +60,7 @@ SE80에서 비교한 `SUGZ`의 서브루틴 (7개 중 5개 누락):
 | LSUGZU04 | `UPGRUNT_PARAMETER_SET_USERMODE` | |
 | LSUGZU05 | `UPG_GET_SYSTEM_INFO` | |
 | LSUGZU07 | `UPG_GET_BUFFER` | |
-| LSUGZU08 | `UPGRUNT_CHECK_ZDM_RUNNING` | 삭제됨 |
+| LSUGZU08 | `UPGRUNT_CHECK_ZDM_RUNNING` | <mark>**삭제됨**</mark> |
 | LSUGZU09 | `UPG_IS_BRIDGE_SYSTEM` | |
 | LSUGZU10 | `UPG_BRI_GET_TABNAME` | |
 | LSUGZU11 | `UPG_BRI_GET_TAB_FOR_COL_VIEW` | |
@@ -71,7 +73,7 @@ SE80에서 비교한 `SUGZ`의 서브루틴 (7개 중 5개 누락):
 
 1. 정상 시스템과 SE80에서 `SUGZ`를 비교해 누락된 오브젝트 확인
 2. 해당 펑션그룹이 포함된 전송 요청을 검색해 변경 시점 확인
-3. 품질 시스템에서 복사본 전송(Transport of Copies) 생성. 패키지 전체가 아닌 펑션그룹 `SUGZ`만 포함해 영향 범위 최소화
+3. 품질 시스템에서 복사본 전송(Transport of Copies) 생성. <mark>패키지 전체가 아닌 펑션그룹 `SUGZ`만 포함</mark>해 영향 범위 최소화
 4. STMS import는 덤프로 실패하여 `RSBDCOS0`에서 `tp` 명령어로 개발 시스템에 import
 
    ```
@@ -111,7 +113,9 @@ Short Text
 
 ### Cause
 
-- Standard function module `UPGRUNT_CHECK_ZDM_RUNNING` in function group `SUGZ` had been deleted in the development system, presumably while a development package was being cleaned up
+> [!CAUTION]
+> Standard function module `UPGRUNT_CHECK_ZDM_RUNNING` in function group `SUGZ` **had been deleted in the development system**, presumably while a development package was being cleaned up
+
 - A function group is compiled as one program (`SAPLSUGZ`), so a syntax error makes every function module in the group unusable
 - SE10 was terminated during search help (F4) processing, when calling `UPG_IS_TMP_SYSTEM`
 
@@ -137,7 +141,7 @@ Function modules in `SUGZ` (listed from SAP_BASIS 8.16, may differ by release):
 | LSUGZU04 | `UPGRUNT_PARAMETER_SET_USERMODE` | |
 | LSUGZU05 | `UPG_GET_SYSTEM_INFO` | |
 | LSUGZU07 | `UPG_GET_BUFFER` | |
-| LSUGZU08 | `UPGRUNT_CHECK_ZDM_RUNNING` | Deleted |
+| LSUGZU08 | `UPGRUNT_CHECK_ZDM_RUNNING` | <mark>**Deleted**</mark> |
 | LSUGZU09 | `UPG_IS_BRIDGE_SYSTEM` | |
 | LSUGZU10 | `UPG_BRI_GET_TABNAME` | |
 | LSUGZU11 | `UPG_BRI_GET_TAB_FOR_COL_VIEW` | |
@@ -150,7 +154,7 @@ Function modules in `SUGZ` (listed from SAP_BASIS 8.16, may differ by release):
 
 1. Compared `SUGZ` with a healthy system in SE80 to find the missing objects
 2. Searched the transport requests containing the function group to find when it was changed
-3. Created a transport of copies in QAS with only function group `SUGZ`, not the whole package, to limit the impact
+3. Created a transport of copies in QAS <mark>with only function group `SUGZ`, not the whole package</mark>, to limit the impact
 4. The STMS import failed with a dump, so imported it into DEV with `tp` from report `RSBDCOS0`
 
    ```

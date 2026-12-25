@@ -19,7 +19,7 @@ MSSQL 서버에서 Maintenance Plan으로 매일 Full·Log 백업을 받고, SQL
 
 #### 1. Maintenance Plan
 
-매일 23:00에 SQL Server Agent 서비스 계정으로 실행
+**매일 23:00**에 SQL Server Agent 서비스 계정으로 실행
 
 ![Maintenance Plan 구성](images/maintenance-plan.svg)
 
@@ -32,7 +32,7 @@ MSSQL 서버에서 Maintenance Plan으로 매일 Full·Log 백업을 받고, SQL
 #### 2. SQL Agent Job `delete_backup`
 
 - 하루 1회, 백업이 끝난 뒤 실행
-- 1시간이 지난 `bak`(Full), `ldf`(Log) 파일을 삭제하므로 디스크에는 당일 백업만 남음
+- 1시간이 지난 `bak`(Full), `ldf`(Log) 파일을 삭제하므로 <mark>디스크에는 당일 백업만 남음</mark>
 
 스크립트: [delete_backup.sql](delete_backup.sql)
 
@@ -76,7 +76,7 @@ Daily full and log backups with a Maintenance Plan, and automatic deletion of ol
 
 #### 1. Maintenance Plan
 
-- Runs daily at 23:00 under the SQL Server Agent service account
+- Runs **daily at 23:00** under the SQL Server Agent service account
 
 ![Maintenance Plan](images/maintenance-plan.svg)
 
@@ -89,7 +89,7 @@ Daily full and log backups with a Maintenance Plan, and automatic deletion of ol
 #### 2. SQL Agent Job `delete_backup`
 
 - Runs once a day after the backup finishes
-- Deletes `bak` (full) and `ldf` (log) files older than 1 hour, so only the current day's backup stays on disk
+- Deletes `bak` (full) and `ldf` (log) files older than 1 hour, so <mark>only the current day's backup stays on disk</mark>
 - Script: [delete_backup.sql](delete_backup.sql)
 
 | Argument | Value | Meaning |

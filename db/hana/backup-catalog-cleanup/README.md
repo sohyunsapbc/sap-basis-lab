@@ -28,7 +28,7 @@
 | 로그 백업 | 데이터 백업 이후의 변경 내역 (redo log) | 원하는 시점까지 변경 내역을 다시 적용 |
 | 백업 카탈로그 | 언제, 어떤 백업을, 어디에 받았는지 기록한 이력 | 복구에 필요한 데이터 백업과 로그 백업을 찾음 |
 
-- 카탈로그에 들어 있는 것은 실제 데이터가 아니라 백업 목록
+- 카탈로그에 들어 있는 것은 <mark>실제 데이터가 아니라 백업 목록</mark>
 - 카탈로그 자체는 HANA DB 안에 저장, 백업할 때는 로그 백업의 일부로 함께 저장
 
 ### 저장 위치와 파일 이름
@@ -59,7 +59,7 @@
 
 1. 데이터 백업과 로그 백업을 할 때마다 카탈로그에 이력 추가 (실패한 백업도 포함)
 2. 로그 백업은 로그 세그먼트가 가득 차거나 `log_backup_timeout_s`(기본 900초)가 지나면 실행, 15분 간격이면 하루 약 96번
-3. 백업이 끝날 때마다 늘어난 부분만이 아니라 카탈로그 전체를 다시 백업
+3. 백업이 끝날 때마다 늘어난 부분만이 아니라 **카탈로그 전체를 다시 백업**
 4. 오래된 이력은 자동으로 삭제되지 않음
 
 결과: 카탈로그가 커질수록 로그 백업 공간이 빠르게 차고 HANA의 CPU, 메모리 사용량도 증가
@@ -71,10 +71,10 @@
 | 구분 | 1월 | 4~5월 |
 |---|---|---|
 | 시스템 DB 카탈로그 백업 | 약 46 MB | 약 310 MB |
-| 테넌트 DB 카탈로그 백업 | - | 약 628 MB |
+| 테넌트 DB 카탈로그 백업 | - | **약 628 MB** |
 | 일반 로그 백업 | 약 1 MB | - |
 
-- 테넌트 DB의 카탈로그는 기준인 50 MB의 12배 초과
+- <mark>테넌트 DB의 카탈로그는 기준인 50 MB의 **12배 초과**</mark>
 - 1월의 시스템 DB는 15분마다 약 46 MB의 카탈로그 백업 생성, 카탈로그만으로 하루 약 4.3 GB 누적
 
 ### 1. 현재 크기 확인
@@ -173,7 +173,8 @@ hdbuserstore LIST SYSTEMKEY
 
 #### 실행
 
-먼저 삭제하지 않고 실행될 SQL만 확인
+> [!TIP]
+> 먼저 **삭제하지 않고 실행될 SQL만 확인**
 
 ```bash
 # 시험 실행: SQL을 실행하지 않고 출력만
@@ -203,11 +204,12 @@ python <path>/hanacleaner.py -be 10 -bd 30 -op <path>/log -or 30
 
 ### 주의사항
 
-- HANA Studio의 Catalog and Backup Location, SQL의 `COMPLETE`, HANACleaner의 `-bb true`는 NetBackup에 저장된 백업까지 삭제하므로 보존 정책 확인 후 사용
-- 카탈로그 항목만 삭제하면 해당 백업은 이후 HANA에서 삭제할 수 없으므로 NetBackup의 보존 기간으로 관리
-- 삭제한 시점 이전으로는 특정 시점 복구(Point-in-time recovery) 불가
-- 백업 파일을 OS에서 직접 삭제 금지
-- HANACleaner는 SAP 공식 지원 대상이 아니므로 테스트 시스템에서 먼저 확인
+> [!WARNING]
+> - HANA Studio의 Catalog and Backup Location, SQL의 `COMPLETE`, HANACleaner의 `-bb true`는 **NetBackup에 저장된 백업까지 삭제**, 보존 정책 확인 후 사용
+> - 카탈로그 항목만 삭제하면 해당 백업은 이후 HANA에서 삭제할 수 없으므로 NetBackup의 보존 기간으로 관리
+> - 삭제한 시점 이전으로는 특정 시점 복구(Point-in-time recovery) 불가
+> - 백업 파일을 OS에서 **직접 삭제 금지**
+> - HANACleaner는 SAP 공식 지원 대상이 아니므로 테스트 시스템에서 먼저 확인
 
 ## English
 
@@ -233,7 +235,7 @@ How I cleaned up a HANA backup catalog that had grown over time. I deleted the h
 | Log backup | Changes made after the data backup (redo log) | Replays the changes up to the required time |
 | Backup catalog | History of which backup was taken, when and where | Finds the data and log backups needed |
 
-The catalog holds the list of backups, not the data itself. It is stored inside the HANA database and is backed up as part of the log backups.
+The catalog holds <mark>the list of backups, not the data itself</mark>. It is stored inside the HANA database and is backed up as part of the log backups.
 
 ### Locations and file names
 
@@ -262,7 +264,7 @@ Log backups and catalog backups share the same default folder, so tell them apar
 
 1. Every data backup and log backup adds an entry to the catalog. Failed backups are recorded too.
 2. A log backup runs when a log segment is full or when `log_backup_timeout_s` (default 900 seconds) has passed. At 15-minute intervals, that is about 96 times a day.
-3. After each backup, the whole catalog is backed up again, not only the new entries.
+3. After each backup, **the whole catalog is backed up again**, not only the new entries.
 4. Old entries are not deleted automatically.
 
 As the catalog grows, the log backup space fills up faster and HANA uses more CPU and memory.
@@ -274,10 +276,10 @@ Size of a single file in the log backup folders of a customer's QA server in 202
 | Type | January | April to May |
 |---|---|---|
 | System DB catalog backup | about 46 MB | about 310 MB |
-| Tenant DB catalog backup | - | about 628 MB |
+| Tenant DB catalog backup | - | **about 628 MB** |
 | Ordinary log backup | about 1 MB | - |
 
-The tenant DB catalog was more than 12 times the 50 MB threshold. In January, the system DB wrote a catalog backup of about 46 MB every 15 minutes, which adds up to about 4.3 GB a day for the catalog alone.
+<mark>The tenant DB catalog was **more than 12 times** the 50 MB threshold.</mark> In January, the system DB wrote a catalog backup of about 46 MB every 15 minutes, which adds up to about 4.3 GB a day for the catalog alone.
 
 ### 1. Check the current size
 
@@ -371,7 +373,8 @@ When `-be` and `-bd` are used together, the one that keeps more entries applies.
 
 #### Run
 
-First check the SQL that would be executed, without deleting anything.
+> [!TIP]
+> First check the SQL that would be executed, **without deleting anything**.
 
 ```bash
 # Test run: print the SQL only
@@ -401,11 +404,12 @@ python <path>/hanacleaner.py -be 10 -bd 30 -op <path>/log -or 30
 
 ### Notes
 
-- Catalog and Backup Location in HANA Studio, `COMPLETE` in SQL and `-bb true` in HANACleaner also delete the backups stored in NetBackup. Check the retention policy first.
-- If only the catalog entries are deleted, HANA can no longer delete those backups later, so they are managed by the NetBackup retention period.
-- Point-in-time recovery to a time before the deleted entries is no longer possible.
-- Do not delete backup files directly at OS level.
-- HANACleaner is not officially supported by SAP, so test it on a test system first.
+> [!WARNING]
+> - Catalog and Backup Location in HANA Studio, `COMPLETE` in SQL and `-bb true` in HANACleaner **also delete the backups stored in NetBackup**. Check the retention policy first.
+> - If only the catalog entries are deleted, HANA can no longer delete those backups later, so they are managed by the NetBackup retention period.
+> - Point-in-time recovery to a time before the deleted entries is no longer possible.
+> - **Do not delete backup files directly at OS level.**
+> - HANACleaner is not officially supported by SAP, so test it on a test system first.
 
 ## SAP Notes
 

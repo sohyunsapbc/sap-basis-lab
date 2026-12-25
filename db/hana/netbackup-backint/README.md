@@ -14,7 +14,8 @@ SAP HANA의 데이터, 로그, 카탈로그 백업을 Backint로 Veritas NetBack
 
 ### 백업 대상
 
-세 가지를 각각 설정해야 하며, 시스템 DB와 테넌트 DB도 따로 확인 필요
+> [!IMPORTANT]
+> 세 가지를 **각각 설정** 필요, 시스템 DB와 테넌트 DB도 **따로 확인** 필요
 
 | 대상 | Backint 사용 여부 | 파라미터 파일 |
 |---|---|---|
@@ -92,14 +93,15 @@ log_backup_timeout_s = 900
 
 #### 4. 로그 모드 (`log_mode`)
 
-로그 백업은 `log_mode`가 `normal`일 때만 실행
+로그 백업은 <mark>`log_mode`가 `normal`일 때만 실행</mark>
 
 | 값 | 로그 백업 | 복구 가능 시점 | 용도 |
 |---|---|---|---|
 | `normal` | 실행 | 원하는 시점까지 복구 가능 | 운영 시스템 |
 | `overwrite` | 실행하지 않음 | 데이터 백업 시점까지만 복구 가능 | 로그 백업이 필요 없는 개발·테스트 시스템 |
 
-`overwrite`에서 `normal`로 바꾼 뒤에는 데이터베이스를 재시작하고 전체 데이터 백업 수행
+> [!WARNING]
+> `overwrite`에서 `normal`로 바꾼 뒤에는 데이터베이스를 재시작하고 **전체 데이터 백업 수행**
 
 ```sql
 SELECT * FROM M_INIFILE_CONTENTS WHERE KEY = 'log_mode';
@@ -146,7 +148,9 @@ SELECT * FROM M_INIFILE_CONTENTS
 
 ### 주의점
 
-- 로그만 Backint로 설정하면 카탈로그는 계속 파일로 백업됨. 실제 사례: [HANA 카탈로그 백업 실패로 인한 로그 볼륨 증가](../../../troubleshooting/hana-log-volume-catalog-backup/)
+> [!WARNING]
+> 로그만 Backint로 설정하면 **카탈로그는 계속 파일로 백업됨**. 실제 사례: [HANA 카탈로그 백업 실패로 인한 로그 볼륨 증가](../../../troubleshooting/hana-log-volume-catalog-backup/)
+
 - 카탈로그에는 전체 백업 이력이 들어 있어 정리하지 않으면 계속 커지므로, 오래된 백업 이력의 정기 정리 필요 (SAP Note 2505218)
 
 ## English
@@ -161,8 +165,9 @@ Setup for backing up SAP HANA data, logs and the backup catalog to Veritas NetBa
 
 ### What to back up
 
-- Each of the three has its own settings
-- Check the system DB and the tenant DB separately
+> [!IMPORTANT]
+> - Each of the three has **its own settings**
+> - Check the system DB and the tenant DB **separately**
 
 | Target | Use Backint | Parameter file |
 |---|---|---|
@@ -240,14 +245,15 @@ log_backup_timeout_s = 900
 
 #### 4. Log mode (`log_mode`)
 
-- Log backups only run when `log_mode` is `normal`
+- <mark>Log backups only run when `log_mode` is `normal`</mark>
 
 | Value | Log backup | Recovery | Used for |
 |---|---|---|---|
 | `normal` | Yes | To any point in time | Production systems |
 | `overwrite` | No | Only to the time of a data backup | Development and test systems that do not need log backups |
 
-- After changing from `overwrite` to `normal`, restart the database and take a full data backup
+> [!WARNING]
+> After changing from `overwrite` to `normal`, restart the database and **take a full data backup**
 
 ```sql
 SELECT * FROM M_INIFILE_CONTENTS WHERE KEY = 'log_mode';
@@ -294,7 +300,9 @@ SELECT * FROM M_INIFILE_CONTENTS
 
 ### Notes
 
-- If only the log is set to Backint, the catalog is still backed up to files. Real case: [HANA log volume growth caused by failed catalog backups](../../../troubleshooting/hana-log-volume-catalog-backup/)
+> [!WARNING]
+> If only the log is set to Backint, **the catalog is still backed up to files**. Real case: [HANA log volume growth caused by failed catalog backups](../../../troubleshooting/hana-log-volume-catalog-backup/)
+
 - The catalog holds the full backup history and keeps growing without housekeeping. Clean up old entries regularly (SAP Note 2505218)
 
 ## SAP Notes

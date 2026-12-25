@@ -13,6 +13,17 @@ SAP Basis 운영과 프로젝트에서 직접 만들어 쓰는 ABAP 프로그램
 | [`troubleshooting/`](troubleshooting/) | 장애 대응 사례: 증상, 원인 분석, 조치 |
 | [`sap-programs/`](sap-programs/) | 운영 자동화를 위한 ABAP 프로그램 |
 
+## Color Guide
+
+| 표시 | 의미 | Meaning |
+|---|---|---|
+| 🔴 빨강 | 원인, 문제가 있던 상태 | Cause, state before the fix |
+| 🟢 초록 | 해결된 상태, 확인 방법 | State after the fix, checks |
+| 🟠 주황 | 주의할 점 | Warning |
+| 🔵 파랑 | 참고, 배경 설명 | Background information |
+| 🟣 보라 | 꼭 지켜야 할 것 | Must follow |
+| <mark>형광펜</mark> | 글의 핵심 한 줄 | Key point |
+
 ## Contents
 
 ### DB

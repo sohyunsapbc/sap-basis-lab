@@ -13,7 +13,7 @@
 
 ### 증상
 
-- 운영 서버 `/hana/log` 사용량이 1000 GB 중 957 GB (96%)까지 증가
+- 운영 서버 `/hana/log` 사용량이 1000 GB 중 **957 GB** (96%)까지 증가
 - 로그 볼륨이 가득 차면 DB가 새 요청을 처리하지 못하거나 시작되지 않으므로 (SAP Note 2083715), 장애가 발생하기 전에 조치
 - 로그 세그먼트 대부분이 `Truncated` 상태 (운영 indexserver 920개)
 - 백업 실행 시 카탈로그 백업 단계에서 오류
@@ -32,7 +32,7 @@ usage= CATALOG_BACKUP, fs= nfs, rc=2: No such file or directory
 ALTER SYSTEM RECLAIM LOG;
 ```
 
-- 안 된 이유: `RECLAIM LOG`는 `Free` 상태의 세그먼트만 파일 시스템에 반환함. 당시에는 대부분 아직 백업되지 않은 `Truncated` 상태라 회수할 수 있는 공간이 없었음 (SAP Note 2083715)
+- 안 된 이유: <mark>`RECLAIM LOG`는 `Free` 상태의 세그먼트만 파일 시스템에 반환</mark>함. 당시에는 대부분 아직 백업되지 않은 `Truncated` 상태라 회수할 수 있는 공간이 없었음 (SAP Note 2083715)
 - 개발 시스템과 비교하니 세그먼트 상태에 따라 결과가 다름
 
 | 시스템 | indexserver 세그먼트 상태 | `RECLAIM LOG` 결과 |
@@ -44,8 +44,10 @@ ALTER SYSTEM RECLAIM LOG;
 
 ### 원인
 
-- 백업 업체가 구성한 NetBackup 백업에 데이터와 로그만 포함되고 카탈로그는 빠져 있었음
-- `basepath_catalogbackup`이 더 이상 사용하지 않는 NAS 경로(`/backup`)로 남아 있었음
+> [!CAUTION]
+> - 백업 업체가 구성한 NetBackup 백업에 데이터와 로그만 포함되고 **카탈로그는 빠져 있었음**
+> - `basepath_catalogbackup`이 **더 이상 사용하지 않는 NAS 경로**(`/backup`)로 남아 있었음
+
 - HANA 2.0부터 카탈로그 백업 경로는 로그 백업 경로와 별도로 설정 (SAP Note 2504911)
 - 로그 백업은 카탈로그까지 저장되어야 성공으로 처리됨. 카탈로그 백업이 실패하면 세그먼트가 `Truncated`로 남아 재사용되지 않음 (SAP Note 2083715)
 
@@ -57,7 +59,7 @@ ALTER SYSTEM RECLAIM LOG;
 | Preallocated | 미리 할당됨, 사용된 적 없음 | - | - | - |
 | Writing | 현재 로그를 쓰는 중 | - | - | - |
 | Closed | 쓰기 완료, 아직 백업되지 않음 | X | O | X |
-| **Truncated** | 재시작에는 필요 없지만 아직 백업되지 않음 | X | X | X |
+| **Truncated** | 재시작에는 필요 없지만 <mark>아직 백업되지 않음</mark> | X | X | X |
 | BackedUp | 백업 완료, 세이브포인트가 아직 기록되지 않아 보관 | O | O | X |
 | RetainedFree | 백업 완료, 시스템 복제 재동기화를 위해 보관 | O | X | X |
 | **Free** | 백업 완료, 재사용 가능 | O | X | O |
@@ -133,17 +135,19 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 | 시스템 | `/hana/log` 조치 전 | 조치 후 |
 |---|---|---|
-| 운영 | 957 GB (96%) | 30 GB (3%) |
-| 개발 | 87 GB (68%) | 2.4 GB (2%) |
+| 운영 | 957 GB (96%) | **30 GB (3%)** |
+| 개발 | 87 GB (68%) | **2.4 GB (2%)** |
 
 - NetBackup에서 시스템 DB와 테넌트 DB의 카탈로그 백업 성공 확인
 
 ### 확인할 점
 
+> [!WARNING]
+> 로그 세그먼트 파일은 OS에서 직접 삭제하면 DB가 손상되므로 **삭제 금지** (SAP Note 2083715)
+
 - `RECLAIM LOG` 전에 세그먼트 상태를 먼저 확인. 공간이 회수돼도 `0 rows affected`로 표시되므로 결과는 `df -h`로 확인
-- 로그 세그먼트 파일은 OS에서 직접 삭제하면 DB가 손상되므로 삭제 금지 (SAP Note 2083715)
 - 백업 구성을 외부 업체가 하더라도 데이터, 로그, 카탈로그가 모두 포함됐는지 Basis에서 직접 확인해야 함
-- 처음에는 테넌트 DB의 경로만 수정해 시스템 DB에서 같은 문제가 다시 발생함. 두 DB를 모두 확인해야 함
+- 처음에는 테넌트 DB의 경로만 수정해 시스템 DB에서 같은 문제가 다시 발생함. **두 DB 모두** 확인 필요
 - 카탈로그 백업 파일명은 `log_backup_0_0_0_0.<백업 ID>`라서 로그 백업으로 착각하기 쉬움
 
 ## English
@@ -157,7 +161,7 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 ### Symptom
 
-- `/hana/log` on the production server grew to 957 GB of 1000 GB (96%)
+- `/hana/log` on the production server grew to **957 GB of 1000 GB (96%)**
 - When the log volume is full, the database stops accepting new requests or cannot be started (SAP Note 2083715), so this was fixed before it caused an outage
 - Most log segments were in state `Truncated` (920 for the production indexserver)
 - Backups failed at the catalog backup step
@@ -176,7 +180,7 @@ Ran `RECLAIM LOG` on the production server first to free up space quickly, but t
 ALTER SYSTEM RECLAIM LOG;
 ```
 
-- Why it did not work: `RECLAIM LOG` only returns `Free` segments to the file system. Most segments were still `Truncated`, meaning not backed up yet, so there was no space to release (SAP Note 2083715)
+- Why it did not work: <mark>`RECLAIM LOG` only returns `Free` segments to the file system</mark>. Most segments were still `Truncated`, meaning not backed up yet, so there was no space to release (SAP Note 2083715)
 - Compared with the development system, the result depended on the segment state
 
 | System | indexserver segments | Result of `RECLAIM LOG` |
@@ -188,8 +192,10 @@ ALTER SYSTEM RECLAIM LOG;
 
 ### Cause
 
-- The NetBackup setup by the backup vendor covered data and logs, but left out the catalog
-- `basepath_catalogbackup` still pointed to a NAS path (`/backup`) that was no longer in use
+> [!CAUTION]
+> - The NetBackup setup by the backup vendor covered data and logs, but **left out the catalog**
+> - `basepath_catalogbackup` still pointed to a NAS path (`/backup`) that was **no longer in use**
+
 - Since HANA 2.0, the catalog backup path is configured separately from the log backup path (SAP Note 2504911)
 - A log backup only counts as successful once the catalog is saved too. When the catalog backup fails, segments stay `Truncated` and cannot be reused (SAP Note 2083715)
 
@@ -201,7 +207,7 @@ ALTER SYSTEM RECLAIM LOG;
 | Preallocated | Allocated in advance, never used | - | - | - |
 | Writing | Currently being written | - | - | - |
 | Closed | Closed, not backed up yet | No | Yes | No |
-| **Truncated** | Not needed for restart, but not backed up yet | No | No | No |
+| **Truncated** | Not needed for restart, but <mark>not backed up yet</mark> | No | No | No |
 | BackedUp | Backed up, kept because the savepoint has not been written yet | Yes | Yes | No |
 | RetainedFree | Backed up, kept to resync system replication sites | Yes | No | No |
 | **Free** | Backed up, can be reused | Yes | No | Yes |
@@ -277,17 +283,19 @@ basepath_catalogbackup = $(DIR_INSTANCE)/backup/log
 
 | System | `/hana/log` before | After |
 |---|---|---|
-| Production | 957 GB (96%) | 30 GB (3%) |
-| Development | 87 GB (68%) | 2.4 GB (2%) |
+| Production | 957 GB (96%) | **30 GB (3%)** |
+| Development | 87 GB (68%) | **2.4 GB (2%)** |
 
 - Confirmed in NetBackup that catalog backups succeeded for both the system DB and the tenant DB
 
 ### Notes
 
+> [!WARNING]
+> **Never delete log segment files at OS level**, as this corrupts the database (SAP Note 2083715)
+
 - Check the segment states before running `RECLAIM LOG`. It shows `0 rows affected` even when space is released, so check the result with `df -h`
-- Never delete log segment files at OS level, as this corrupts the database (SAP Note 2083715)
 - Even when a vendor sets up the backup, Basis should check that data, logs and the catalog are all included
-- At first only the tenant DB path was corrected, so the same problem came back in the system DB. Both need to be checked
+- At first only the tenant DB path was corrected, so the same problem came back in the system DB. **Both need to be checked**
 - Catalog backup files are named `log_backup_0_0_0_0.<backup ID>`, so they are easy to mistake for log backups
 
 ## SAP Notes
