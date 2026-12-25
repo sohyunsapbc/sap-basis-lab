@@ -67,13 +67,25 @@ ALTER SYSTEM RECLAIM LOG;
 
 ### 조치
 
-1. 로그 세그먼트 상태 확인
+1. DBACOCKPIT SQL 편집기에서 로그 세그먼트 상태 확인 (SAP Note 2083715)
 
 ```sql
 SELECT b.host, b.service_name, a.state, COUNT(*)
   FROM "PUBLIC"."M_LOG_SEGMENTS" a
   JOIN "PUBLIC"."M_SERVICES" b ON (a.host = b.host AND a.port = b.port)
  GROUP BY b.host, b.service_name, a.state;
+```
+
+운영 서버 결과. 백업되지 않은 `Truncated`가 대부분이고 재사용할 수 있는 `Free`는 1개뿐
+
+```
+HOST     SERVICE_NAME   STATE       COUNT
+<host>   indexserver    Truncated     920
+<host>   indexserver    Writing         1
+<host>   xsengine       Truncated     222
+<host>   xsengine       Writing         1
+<host>   scriptserver   Writing         1
+<host>   scriptserver   Free            1
 ```
 
 2. 카탈로그 백업 경로 확인 후 예전 경로 제거. 테넌트 DB와 시스템 DB 모두 확인
@@ -91,7 +103,19 @@ ALTER SYSTEM ALTER CONFIGURATION ('global.ini', 'SYSTEM')
   UNSET ('persistence', 'basepath_catalogbackup') WITH RECONFIGURE;
 ```
 
-3. 로그 백업이 성공하면서 `Truncated` 세그먼트가 `Free`로 바뀌는 것을 확인 (운영 indexserver: `Truncated` 920개 → 720개, `Free` 208개)
+3. 같은 쿼리로 다시 확인. 로그 백업이 성공하면서 운영 서버의 `Truncated`가 `Free`로 바뀌기 시작 (indexserver: `Truncated` 920개 → 720개, xsengine: `Truncated` 222개 → 0개)
+
+```
+HOST     SERVICE_NAME   STATE          COUNT
+<host>   indexserver    Writing            1
+<host>   indexserver    Truncated        720
+<host>   indexserver    Free             208
+<host>   xsengine       Free             223
+<host>   xsengine       RetainedFree       1
+<host>   xsengine       Writing            1
+<host>   scriptserver   Writing            1
+<host>   scriptserver   Free               1
+```
 
 4. 카탈로그도 Backint로 백업하도록 설정 (`global.ini`)
 
@@ -187,13 +211,25 @@ ALTER SYSTEM RECLAIM LOG;
 
 ### Solution
 
-1. Checked the log segment states
+1. Checked the log segment states in the DBACOCKPIT SQL editor (SAP Note 2083715)
 
 ```sql
 SELECT b.host, b.service_name, a.state, COUNT(*)
   FROM "PUBLIC"."M_LOG_SEGMENTS" a
   JOIN "PUBLIC"."M_SERVICES" b ON (a.host = b.host AND a.port = b.port)
  GROUP BY b.host, b.service_name, a.state;
+```
+
+Result on the production server. Almost all segments were `Truncated`, meaning not backed up, and only one was `Free`
+
+```
+HOST     SERVICE_NAME   STATE       COUNT
+<host>   indexserver    Truncated     920
+<host>   indexserver    Writing         1
+<host>   xsengine       Truncated     222
+<host>   xsengine       Writing         1
+<host>   scriptserver   Writing         1
+<host>   scriptserver   Free            1
 ```
 
 2. Checked the catalog backup path and removed the old one, in both the tenant DB and the system DB
@@ -211,7 +247,19 @@ ALTER SYSTEM ALTER CONFIGURATION ('global.ini', 'SYSTEM')
   UNSET ('persistence', 'basepath_catalogbackup') WITH RECONFIGURE;
 ```
 
-3. Confirmed that `Truncated` segments were changing to `Free` as log backups succeeded (production indexserver: `Truncated` 920 → 720, `Free` 208)
+3. Ran the same query again. As log backups succeeded, `Truncated` segments on the production server started changing to `Free` (indexserver: `Truncated` 920 → 720, xsengine: `Truncated` 222 → 0)
+
+```
+HOST     SERVICE_NAME   STATE          COUNT
+<host>   indexserver    Writing            1
+<host>   indexserver    Truncated        720
+<host>   indexserver    Free             208
+<host>   xsengine       Free             223
+<host>   xsengine       RetainedFree       1
+<host>   xsengine       Writing            1
+<host>   scriptserver   Writing            1
+<host>   scriptserver   Free               1
+```
 
 4. Set the catalog to be backed up through Backint as well (`global.ini`)
 
