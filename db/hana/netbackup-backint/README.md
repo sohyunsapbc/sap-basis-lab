@@ -144,7 +144,7 @@ SELECT * FROM M_INIFILE_CONTENTS
 
 ### 주의점
 
-- 로그만 Backint로 설정하면 카탈로그는 계속 파일로 백업됩니다. 실제 사례: [HANA 로그 볼륨 96% 도달, 운영 장애 전 조치](../../../troubleshooting/hana-log-volume-catalog-backup/)
+- 로그만 Backint로 설정하면 카탈로그는 계속 파일로 백업됩니다. 실제 사례: [HANA 카탈로그 백업 실패로 인한 로그 볼륨 증가](../../../troubleshooting/hana-log-volume-catalog-backup/)
 - 카탈로그에는 전체 백업 이력이 들어 있어, 정리하지 않으면 계속 커집니다. 오래된 백업 이력을 정기적으로 정리해야 합니다 (SAP Note 2505218).
 
 ## English
@@ -292,7 +292,7 @@ SELECT * FROM M_INIFILE_CONTENTS
 
 ### Notes
 
-- If only the log is set to Backint, the catalog is still backed up to files. Real case: [HANA log volume at 96%, fixed before a production outage](../../../troubleshooting/hana-log-volume-catalog-backup/)
+- If only the log is set to Backint, the catalog is still backed up to files. Real case: [HANA log volume growth caused by failed catalog backups](../../../troubleshooting/hana-log-volume-catalog-backup/)
 - The catalog holds the full backup history and keeps growing without housekeeping. Clean up old entries regularly (SAP Note 2505218)
 
 ## SAP Notes
