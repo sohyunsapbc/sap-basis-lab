@@ -6,7 +6,7 @@
 
 ### 환경
 
-- 2023년 고객사 시스템
+- 2023년 모 고객사 실제 사례
 - Windows Server, SQL Server 2019
 - SAP Kernel 7.53
 - SAP 서버와 DB 서버가 분리된 구성
@@ -115,7 +115,7 @@ group by hostname, net_library
 
 ### Environment
 
-- Customer system, 2023
+- Real customer case in 2023
 - Windows Server, SQL Server 2019
 - SAP Kernel 7.53
 - SAP and the database on separate servers
