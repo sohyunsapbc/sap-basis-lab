@@ -16,6 +16,8 @@
 - SAP 재시작 후 모든 T-code의 첫 실행이 매우 느림
 - 같은 T-code를 다시 실행하면 정상
 - `SU01` 사용자 검색도 느림
+- `STAD`로 확인한 `SE37` 응답 시간 (조치 전): <mark>첫 실행 49,261 ms, 약 1분 뒤 재실행 1 ms</mark>
+- 개발 서버는 증상 없음 (SAP와 DB가 같은 서버, 1433 포트 사용)
 
 ### 원인
 
@@ -34,11 +36,22 @@
 >
 > 1433 포트가 아닌 Windows 파일 공유 포트(445)를 사용 → <mark>포트 설정이 틀려도 연결은 되고 느리기만 해서 원인 파악이 어려움</mark>
 
+### 효과가 없었던 조치
+
+| 조치 | 결과 |
+| --- | --- |
+| SAP 커널 패치 | 증상 동일 |
+| ODBC Driver 18로 업그레이드 | 증상 동일 |
+| SQL Server에서 Named Pipes 끄기 | SAP가 DB에 접속하지 못함 |
+
+> [!TIP]
+> Named Pipes를 끄면 접속이 안 된다는 것은 TCP/IP로는 연결되지 않고 있었다는 의미
+
 ### 조치
 
 ```diff
-- 환경 변수 MSSQL_SERVER = <DB 호스트>,<포트>   (SAP 커널에는 적용되지 않음)
-+ DEFAULT 프로파일 dbs/mss/server = <DB 호스트>,<포트>
+- dbs/mss/server = <DB 호스트>          (포트 없음, 1433으로 접속 시도)
++ dbs/mss/server = <DB 호스트>,<포트>   (실제 포트로 접속)
 ```
 
 1. SQL Server Configuration Manager에서 TCP/IP 상태와 실제 포트 확인
@@ -68,6 +81,12 @@ group by hostname, net_library
 - 프로파일에 포트를 직접 적은 경우 SQL Server도 고정 포트로 설정 (동적 포트는 재시작 후 바뀔 수 있음)
 
 ### SAP Note 핵심 내용
+
+**[3265673](https://me.sap.com/notes/3265673)** - Connection to SQL Server database fails with "Server is not found or not accessible" (로그의 오류로 찾은 첫 단서)
+
+- 원인은 잘못 지정된 DB 서버 이름 또는 포트
+- 실제 포트는 SQL Server의 ERRORLOG에서 확인
+- <mark>기본 포트가 아니면 `<서버명>,<포트>` 형식으로 지정</mark>
 
 **[208632](https://me.sap.com/notes/208632)** - TCP/IP network protocol for MSSQL
 
@@ -106,6 +125,8 @@ group by hostname, net_library
 - After an SAP restart, the first run of every transaction was very slow
 - Running the same transaction again was fast
 - User search in `SU01` was also slow
+- `SE37` response time in `STAD` (before the fix): <mark>49,261 ms on the first run, 1 ms when run again about a minute later</mark>
+- The development server had no such problem (SAP and the database on one server, port 1433)
 
 ### Cause
 
@@ -122,11 +143,22 @@ group by hostname, net_library
 >
 > It uses the Windows file sharing port (445), not port 1433 → <mark>even with the wrong port, SAP still connects and is only slow, which makes the cause hard to find</mark>
 
+### What did not help
+
+| Action | Result |
+| --- | --- |
+| SAP kernel patch | Same symptom |
+| Upgrade to ODBC Driver 18 | Same symptom |
+| Turning off Named Pipes in SQL Server | SAP could not connect to the database |
+
+> [!TIP]
+> No connection without Named Pipes means that the TCP/IP connection was not working
+
 ### Solution
 
 ```diff
-- Environment variable MSSQL_SERVER = <db host>,<port>   (ignored by the SAP kernel)
-+ DEFAULT profile dbs/mss/server = <db host>,<port>
+- dbs/mss/server = <DB host>          (no port, so SAP tried 1433)
++ dbs/mss/server = <DB host>,<port>   (connects to the actual port)
 ```
 
 1. Check the TCP/IP status and the actual port in SQL Server Configuration Manager
@@ -156,6 +188,12 @@ group by hostname, net_library
 - If the port is written in the profile, configure SQL Server with a static port (a dynamic port can change after a restart)
 
 ### Key points from SAP Notes
+
+**[3265673](https://me.sap.com/notes/3265673)** - Connection to SQL Server database fails with "Server is not found or not accessible" (the first clue, found from the error in the log)
+
+- The cause is a wrong database server name or port
+- Check the actual port in the SQL Server ERRORLOG
+- <mark>If the port is not the default, use the format `<server name>,<port>`</mark>
 
 **[208632](https://me.sap.com/notes/208632)** - TCP/IP network protocol for MSSQL
 
